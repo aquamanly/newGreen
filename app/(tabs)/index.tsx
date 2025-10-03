@@ -6,9 +6,22 @@ import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Link } from 'expo-router';
+import { useEffect, useState } from "react";
 
 export default function HomeScreen() {
+  const [recipes, setRecipes] = useState([]);
+
+  useEffect(() => {
+    // Fetch recipe data from the provided API endpoint
+    fetch("https://v554zq-8080.csb.app/api/recipes")
+      .then((response) => response.json())
+      .then((data) => setRecipes(data))
+      .catch((error) => console.error("Error fetching recipes:", error));
+  }, []);
+
+
   return (
+    
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
       headerImage={
@@ -17,6 +30,25 @@ export default function HomeScreen() {
           style={styles.reactLogo}
         />
       }>
+       {/* Recipe List Section */}
+       <ThemedView style={styles.recipeListContainer}>
+        <ThemedText type="subtitle" style={{ marginBottom: 16 }}>All Recipes</ThemedText> 
+        {recipes.map((recipe) => (
+            <ThemedView key={recipe.slug} style={styles.recipeCard}> 
+                {/* Displaying recipe name and ingredients */}
+                <ThemedText type="defaultSemiBold">{recipe.recipeName}</ThemedText> 
+                {/* Note: ingredients often need more styling/parsing if it's a long string */}
+                <ThemedText style={{ marginTop: 4, marginBottom: 8 }}>{recipe.ingredients}</ThemedText> 
+                
+                {/* Link for navigation to recipe details */}
+                <Link href={`/recipes/${recipe.slug}`} style={styles.linkText}>
+                    <ThemedText type="link" style={{ textDecorationLine: 'underline' }}>View Details</ThemedText>
+                </Link>
+            </ThemedView>
+        ))}
+    </ThemedView>
+    {/* End Recipe List Section */}
+
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">Welcome!</ThemedText>
         <HelloWave />
@@ -43,18 +75,19 @@ export default function HomeScreen() {
           </Link.Trigger>
           <Link.Preview />
           <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
+            {/* Replaced alert() with console.log() to prevent blocking UI */}
+            <Link.MenuAction title="Action" icon="cube" onPress={() => console.log('Action pressed')} />
             <Link.MenuAction
               title="Share"
               icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
+              onPress={() => console.log('Share pressed')}
             />
             <Link.Menu title="More" icon="ellipsis">
               <Link.MenuAction
                 title="Delete"
                 icon="trash"
                 destructive
-                onPress={() => alert('Delete pressed')}
+                onPress={() => console.log('Delete pressed')}
               />
             </Link.Menu>
           </Link.Menu>
@@ -95,4 +128,21 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
   },
+  // --- ADDED MISSING STYLES HERE ---
+  recipeListContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  recipeCard: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 10,
+  },
+  linkText: {
+    // The link text itself is styled by the ThemedText component within the Link
+    alignSelf: 'flex-start',
+  },
+  // --- END ADDED MISSING STYLES ---
 });
